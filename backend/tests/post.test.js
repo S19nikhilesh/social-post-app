@@ -120,3 +120,53 @@ describe('GET /api/posts', () => {
       expect(page2.body.posts[0].text).toBe('Post 1');
     });
 });
+
+describe('POST /api/posts/:id/like', () => {
+    const createPost = async (token, text) => {
+      const res = await request(app)
+        .post('/api/posts')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ text });
+      return res.body;
+    };
+  
+    it('should like a post when authenticated', async () => {
+      const token = await createUserAndGetToken();
+      const post = await createPost(token, 'Like me');
+  
+      const res = await request(app)
+        .post(`/api/posts/${post._id}/like`)
+        .set('Authorization', `Bearer ${token}`);
+  
+      expect(res.statusCode).toBe(200);
+      expect(res.body.likes).toHaveLength(1);
+      expect(res.body.likes[0].username).toBe('rahul');
+    });
+  
+    it('should unlike a post when same user likes again (toggle)', async () => {
+      const token = await createUserAndGetToken();
+      const post = await createPost(token, 'Toggle me');
+  
+      // First like
+      await request(app)
+        .post(`/api/posts/${post._id}/like`)
+        .set('Authorization', `Bearer ${token}`);
+  
+      // Second like → unlike
+      const res = await request(app)
+        .post(`/api/posts/${post._id}/like`)
+        .set('Authorization', `Bearer ${token}`);
+  
+      expect(res.statusCode).toBe(200);
+      expect(res.body.likes).toHaveLength(0);
+    });
+  
+    it('should return 401 when liking without auth', async () => {
+      const token = await createUserAndGetToken();
+      const post = await createPost(token, 'No auth like');
+  
+      const res = await request(app).post(`/api/posts/${post._id}/like`);
+  
+      expect(res.statusCode).toBe(401);
+    });
+});
