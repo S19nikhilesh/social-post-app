@@ -45,4 +45,36 @@ const getFeed = async (req, res) => {
   }
 };
 
-module.exports = { createPost, getFeed };
+const toggleLike = async (req, res) => {
+  try {
+    const post = await Post.findById(req.params.id);
+    if (!post) {
+      return res.status(404).json({ message: 'Post not found' });
+    }
+
+    const alreadyLiked = post.likes.some(
+      (like) => like.user.toString() === req.user.id
+    );
+
+    if (alreadyLiked) {
+      // Unlike — remove
+      post.likes = post.likes.filter(
+        (like) => like.user.toString() !== req.user.id
+      );
+    } else {
+      // Like — add
+      post.likes.push({
+        user: req.user.id,
+        username: req.user.username,
+      });
+    }
+
+    await post.save();
+    return res.status(200).json(post);
+  } catch (err) {
+    console.error('Toggle like error:', err);
+    return res.status(500).json({ message: 'Server error' });
+  }
+};
+
+module.exports = { createPost, getFeed, toggleLike };
