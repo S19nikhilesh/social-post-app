@@ -66,3 +66,57 @@ describe('POST /api/posts', () => {
     expect(res.statusCode).toBe(400);
   });
 });
+
+describe('GET /api/posts', () => {
+    const createPost = async (token, text) => {
+      await request(app)
+        .post('/api/posts')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ text });
+    };
+  
+    it('should return all posts in newest-first order', async () => {
+      const token = await createUserAndGetToken();
+  
+      await createPost(token, 'First post');
+      await createPost(token, 'Second post');
+      await createPost(token, 'Third post');
+  
+      const res = await request(app).get('/api/posts');
+  
+      expect(res.statusCode).toBe(200);
+      expect(res.body.posts).toHaveLength(3);
+      // Newest first — Third post pehle
+      expect(res.body.posts[0].text).toBe('Third post');
+      expect(res.body.posts[2].text).toBe('First post');
+    });
+  
+    it('should be accessible without authentication', async () => {
+      const token = await createUserAndGetToken();
+      await createPost(token, 'Public post');
+  
+      const res = await request(app).get('/api/posts'); // no token
+  
+      expect(res.statusCode).toBe(200);
+      expect(res.body.posts).toHaveLength(1);
+    });
+  
+    it('should paginate posts with page and limit', async () => {
+      const token = await createUserAndGetToken();
+  
+      await createPost(token, 'Post 1');
+      await createPost(token, 'Post 2');
+      await createPost(token, 'Post 3');
+  
+      const page1 = await request(app).get('/api/posts?page=1&limit=2');
+      expect(page1.statusCode).toBe(200);
+      expect(page1.body.posts).toHaveLength(2);
+      expect(page1.body.posts[0].text).toBe('Post 3');
+      expect(page1.body.posts[1].text).toBe('Post 2');
+  
+      const page2 = await request(app).get('/api/posts?page=2&limit=2');
+      expect(page2.statusCode).toBe(200);
+      expect(page2.body.posts).toHaveLength(1);
+      expect(page2.body.posts[0].text).toBe('Post 1');
+    });
+});
