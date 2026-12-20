@@ -22,4 +22,27 @@ const createPost = async (req, res) => {
   }
 };
 
-module.exports = { createPost };
+const getFeed = async (req, res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    const [posts, total] = await Promise.all([
+      Post.find().sort({ createdAt: -1 }).skip(skip).limit(limit),
+      Post.countDocuments(),
+    ]);
+
+    return res.status(200).json({
+      posts,
+      page,
+      totalPages: Math.ceil(total / limit),
+      total,
+    });
+  } catch (err) {
+    console.error('Get feed error:', err);
+    return res.status(500).json({ message: 'Server error' });
+  }
+};
+
+module.exports = { createPost, getFeed };
