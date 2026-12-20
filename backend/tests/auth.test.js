@@ -36,3 +36,46 @@ describe('POST /api/auth/signup', () => {
     expect(res.body.user.email).toBe('rahul@test.com');
   });
 });
+
+describe('POST /api/auth/login', () => {
+  const createUser = async () => {
+    await request(app).post('/api/auth/signup').send({
+      username: 'rahul',
+      email: 'rahul@test.com',
+      password: 'password123',
+    });
+  };
+
+  it('should return token with valid credentials', async () => {
+    await createUser();
+
+    const res = await request(app).post('/api/auth/login').send({
+      email: 'rahul@test.com',
+      password: 'password123',
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toHaveProperty('token');
+    expect(res.body.user.email).toBe('rahul@test.com');
+  });
+
+  it('should return 401 with wrong password', async () => {
+    await createUser();
+
+    const res = await request(app).post('/api/auth/login').send({
+      email: 'rahul@test.com',
+      password: 'wrongpassword',
+    });
+
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('should return 401 with non-existent email', async () => {
+    const res = await request(app).post('/api/auth/login').send({
+      email: 'nobody@test.com',
+      password: 'password123',
+    });
+
+    expect(res.statusCode).toBe(401);
+  });
+});
