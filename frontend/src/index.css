@@ -351,3 +351,27 @@ button:disabled {
   color: var(--danger);
   font-size: 0.9rem;
 }
+
+/* Filter Tabs */
+.tabs {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px;
+}
+
+.tab {
+  flex-shrink: 0;
+  padding: 9px 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.tab-active {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+}
