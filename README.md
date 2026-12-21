@@ -1,45 +1,109 @@
 # 3W Social Post App
 
-A mini social post application built as part of the 3W Full Stack Internship assignment.
+A full-stack social post application built as part of the **3W Full Stack Internship Assignment**.
+
+**Live App:** https://social-post-chat.vercel.app
 
 ## Features
 
-- Email/password authentication
-- Create posts with text, image, or both
-- Public feed showing all posts
-- Like and comment on posts
-- Responsive UI inspired by TaskPlanet's Social page
+- User signup and login with JWT authentication.
+- Create posts with text, images, or both.
+- Public feed with pagination.
+- Sort posts by All Posts, Most Liked, and Most Commented.
+- Like and unlike posts.
+- Add comments to posts.
+- Responsive user interface.
+- Image compression before uploading.
 
 ## Tech Stack
 
-- **Frontend:** React (Vite)
-- **Backend:** Node.js + Express
-- **Database:** MongoDB Atlas
-- **Testing:** Vitest + Supertest + mongodb-memory-server
+- **Frontend:** React 19, Vite, React Router, Axios
+- **Backend:** Node.js, Express.js
+- **Database:** MongoDB Atlas, Mongoose
+- **Authentication:** JWT, bcryptjs
+- **Testing:** Vitest, Supertest, MongoDB Memory Server
+- **Deployment:** Vercel, Render
 
-## Project Structure
-.
-├── backend/ # Express API
-└── frontend/ # React app
+## API Endpoints
 
-## Development Approach
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/signup` | Register a new user |
+| POST | `/api/auth/login` | Login user |
+| GET | `/api/posts` | Get paginated posts |
+| POST | `/api/posts` | Create a post |
+| POST | `/api/posts/:id/like` | Like or unlike a post |
+| POST | `/api/posts/:id/comment` | Add a comment |
 
-This project follows **TDD** — tests are written before implementation.
-Each feature has corresponding tests in the `tests/` folder.
+**Note:** Post creation, likes, and comments require JWT authentication.
 
-## Getting Started
+## Testing
 
-Setup instructions will be added as the project progresses.
+The backend uses Test-Driven Development (TDD) with Vitest and Supertest.
 
-## Run locally
-    cd backend && npm install && cp .env.example .env   # fill in MONGO_URI and JWT_SECRET
-    npm run dev
-    cd ../frontend && npm install && cp .env.example .env
-    npm run dev
+- Authentication tests: 4
+- Post tests: 12
+- **Total: 16 tests passing**
 
-Tests: `cd backend && npm test`
+Run tests:
 
-## Deploy
-- **Render** (root `backend`): build `npm install`, start `npm start`; set MONGO_URI, JWT_SECRET, CLIENT_URL.
-- **Vercel** (root `frontend`): set VITE_API_URL to `https://<render-app>.onrender.com/api`.
+```bash
+cd backend
+npm test
+```
 
+## Run Locally
+
+**1. Backend**
+
+```bash
+cd backend
+npm install
+cp .env.example .env
+```
+
+Configure your `.env` file:
+
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secret_key
+JWT_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:5173
+```
+
+Start the backend:
+
+```bash
+npm run dev
+```
+
+**2. Frontend**
+
+```bash
+cd frontend
+npm install
+cp .env.example .env
+```
+
+Configure your `.env` file:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Start the frontend:
+
+```bash
+npm run dev
+```
+
+## Deployment
+
+- **Frontend:** Deployed on Vercel.
+- **Backend:** Deployed on Render.
+- **Database:** MongoDB Atlas.
+
+**Live Application:** https://social-post-chat.vercel.app
+
+**Backend API:** https://social-post-app-85pm.onrender.com
