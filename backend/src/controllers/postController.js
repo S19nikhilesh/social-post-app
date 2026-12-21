@@ -77,4 +77,31 @@ const toggleLike = async (req, res) => {
   }
 };
 
-module.exports = { createPost, getFeed, toggleLike };
+const addComment = async (req, res) => {
+  try {
+    const { text } = req.body;
+
+    if (!text || !text.trim()) {
+      return res.status(400).json({ message: 'Comment text is required' });
+    }
+
+    const post = await Post.findById(req.params.id);
+    if (!post) {
+      return res.status(404).json({ message: 'Post not found' });
+    }
+
+    post.comments.push({
+      user: req.user.id,
+      username: req.user.username,
+      text: text.trim(),
+    });
+
+    await post.save();
+    return res.status(201).json(post);
+  } catch (err) {
+    console.error('Add comment error:', err);
+    return res.status(500).json({ message: 'Server error' });
+  }
+};
+
+module.exports = { createPost, getFeed, toggleLike, addComment };
