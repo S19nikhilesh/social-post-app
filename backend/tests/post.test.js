@@ -170,3 +170,51 @@ describe('POST /api/posts/:id/like', () => {
       expect(res.statusCode).toBe(401);
     });
 });
+
+describe('POST /api/posts/:id/comment', () => {
+  const createPost = async (token, text) => {
+    const res = await request(app)
+      .post('/api/posts')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ text });
+    return res.body;
+  };
+
+  it('should add a comment when authenticated', async () => {
+    const token = await createUserAndGetToken();
+    const post = await createPost(token, 'Comment on me');
+
+    const res = await request(app)
+      .post(`/api/posts/${post._id}/comment`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ text: 'Nice post!' });
+
+    expect(res.statusCode).toBe(201);
+    expect(res.body.comments).toHaveLength(1);
+    expect(res.body.comments[0].text).toBe('Nice post!');
+    expect(res.body.comments[0].username).toBe('rahul');
+  });
+
+  it('should return 401 when commenting without auth', async () => {
+    const token = await createUserAndGetToken();
+    const post = await createPost(token, 'No auth comment');
+
+    const res = await request(app)
+      .post(`/api/posts/${post._id}/comment`)
+      .send({ text: 'This should fail' });
+
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('should return 400 when comment text is empty', async () => {
+    const token = await createUserAndGetToken();
+    const post = await createPost(token, 'Empty comment test');
+
+    const res = await request(app)
+      .post(`/api/posts/${post._id}/comment`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ text: '   ' });
+
+    expect(res.statusCode).toBe(400);
+  });
+});
